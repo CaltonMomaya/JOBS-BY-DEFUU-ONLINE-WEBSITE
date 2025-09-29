@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEFUU</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        :root {
+            --primary-color: #0a1f3a;
+            --secondary-color: #1e3a5f;
+            --accent-color: #ffcc00;
+            --text-color: #ffffff;
+            --light-text: #e0e0e0;
+            --error-color: #ff4d4d;
+            --success-color: #4CAF50;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header & Navigation */
+        header {
+            background-color: var(--primary-color);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-color);
+        }
+
+        .hamburger {
+            display: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(10, 31, 58, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            transform: translateY(-100%);
+            transition: transform 0.5s ease;
+        }
+
+        .mobile-menu.active {
+            transform: translateY(0);
+        }
+
+        .mobile-menu a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 1.5rem;
+            margin: 1rem 0;
+            padding: 0.5rem 2rem;
+            transition: all 0.3s;
+        }
+
+        .mobile-menu a:hover {
+            color: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        .close-menu {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+
+        /* Sections */
+        section {
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            font-size: 2rem;
+            color: var(--accent-color);
+        }
+
+        /* Jobs Section */
+        .jobs-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .job-category {
+            background-color: var(--secondary-color);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .job-category:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .job-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .job-title {
+            padding: 1rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        /* Hookups Section */
+        .hookup-form {
+            background-color: var(--secondary-color);
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input, 
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 5px;
+            border: 1px solid #3a506b;
+            background-color: #1e3a5f;
+            color: var(--text-color);
+        }
+
+        .form-group input:focus, 
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .phone-input {
+            display: flex;
+        }
+
+        .country-code {
+            width: 30%;
+            margin-right: 1rem;
+        }
+
+        .phone-number {
+            width: 70%;
+        }
+
+        .error-message {
+            color: var(--error-color);
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .submit-btn {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            background-color: #e6b800;
+        }
+
+        /* Second-hand Items */
+        .items-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .item-category {
+            background-color: var(--secondary-color);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .item-category:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .item-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--accent-color);
+        }
+
+        /* Promotion Page */
+        .promotion-form {
+            background-color: var(--secondary-color);
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 5px;
+            border: 1px solid #3a506b;
+            background-color: #1e3a5f;
+            color: var(--text-color);
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--secondary-color);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .counters {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .counter-item {
+            margin: 1rem;
+        }
+
+        .counter-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .counter-text {
+            margin-top: 0.5rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--light-text);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-color);
+        }
+
+        .copyright {
+            color: var(--light-text);
+            font-size: 0.9rem;
+        }
+
+        /* WhatsApp Button */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background-color: #25D366;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transition: transform 0.3s;
+            animation: pulse 2s infinite;
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(37, 211, 102, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+            }
+        }
+
+        /* Map Section */
+        .map-section {
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        #kenya-map {
+            height: 400px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .map-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10, 31, 58, 0.7) 0%, rgba(30, 58, 95, 0.5) 100%);
+            z-index: 500;
+            pointer-events: none;
+        }
+
+        /* Modal Windows */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1100;
+            overflow: auto;
+        }
+
+        .modal-content {
+            background-color: var(--secondary-color);
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 1000px;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--accent-color);
+        }
+
+        .jobs-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+
+        .jobs-table th, .jobs-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #3a506b;
+        }
+
+        .jobs-table th {
+            background-color: var(--primary-color);
+            color: var(--accent-color);
+        }
+
+        .add-to-cart {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .add-to-cart:hover {
+            background-color: #e6b800;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hamburger {
+                display: block;
+            }
+
+            .mobile-menu {
+                display: flex;
+            }
+
+            .counters {
+                flex-direction: column;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .form-row .form-group {
+                margin-bottom: 1.5rem;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+                padding: 1.5rem;
+            }
+
+            .jobs-table {
+                font-size: 0.9rem;
+            }
+
+            .jobs-table th, .jobs-table td {
+                padding: 0.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            section {
+                padding: 2rem 1rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .hookup-form, .promotion-form {
+                padding: 1.5rem;
+            }
+
+            .jobs-container, .items-container {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header & Navigation -->
+    <header>
+        <div class="nav-container">
+            <div class="logo">DEFUU's PLatform</div>
+            <nav class="nav-links">
+                <a href="#home">Home</a>
+                <a href="#jobs">Jobs</a>
+                <a href="#hookups">Hookups</a>
+                <a href="#second-hand">Second-Hand</a>
+                <a href="#promotion">Promotion</a>
+            </nav>
+            <div class="hamburger">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu">
+        <div class="close-menu">
+            <i class="fas fa-times"></i>
+        </div>
+        <a href="#home">Home</a>
+        <a href="#jobs">Jobs</a>
+        <a href="#hookups">Hookups</a>
+        <a href="#second-hand">Second-Hand</a>
+        <a href="#promotion">Promotion</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+        <a href="#careers">Careers</a>
+    </div>
+
+    <!-- Jobs Section -->
+    <section id="jobs">
+        <h2 class="section-title">Find Your Dream Job</h2>
+        <div class="jobs-container">
+            <div class="job-category" data-category="house-help">
+                <img src="https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aG91c2V8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60" alt="House Help" class="job-image">
+                <div class="job-title">House Help (Mama Fua)</div>
+            </div>
+            <div class="job-category" data-category="waitress">
+                <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8cmVzdGF1cmFudHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60" alt="Waitress" class="job-image">
+                <div class="job-title">Waitress</div>
+            </div>
+            <div class="job-category" data-category="security">
+                <img src="https://cdn.pixabay.com/photo/2018/04/24/22/33/key-3348307_1280.jpg" alt="Security Guards" class="job-image">
+                <div class="job-title">Security Guards</div>
+            </div>
+            <div class="job-category" data-category="bar-attendant">
+                <img src="https://images.unsplash.com/photo-1572116469696-31de0f17cc34?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8YmFyfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60" alt="Bar Attendants" class="job-image">
+                <div class="job-title">Bar Attendants</div>
+            </div>
+            <div class="job-category" data-category="chef">
+                <img src="https://images.unsplash.com/photo-1555244162-803834f70033?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8Y2hlZnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60" alt="Chef" class="job-image">
+                <div class="job-title">Chef</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hookups Section -->
+    <section id="hookups">
+        <h2 class="section-title">Find Your Soulmate</h2>
+        <div class="hookup-form">
+            <div class="form-group">
+                <label for="photo">Upload Photo</label>
+                <input type="file" id="photo" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label for="age">Age</label>
+                <input type="number" id="age" min="18" max="100">
+                <div class="error-message" id="age-error">You are under age.</div>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <div class="phone-input">
+                    <select id="country-code" class="country-code">
+                        <option value="+254" data-flag="🇰🇪">+254 (Kenya)</option>
+                        <option value="+255" data-flag="🇹🇿">+255 (Tanzania)</option>
+                        <option value="+256" data-flag="🇺🇬">+256 (Uganda)</option>
+                        <option value="+250" data-flag="🇷🇼">+250 (Rwanda)</option>
+                        <option value="+257" data-flag="🇧🇮">+257 (Burundi)</option>
+                    </select>
+                    <input type="tel" id="phone" class="phone-number" maxlength="15">
+                </div>
+                <div class="error-message" id="phone-error">Phone number must not exceed 15 digits.</div>
+            </div>
+            <button class="submit-btn" id="hookup-submit">Find Match</button>
+        </div>
+    </section>
+
+    <!-- Second-Hand Items Section -->
+    <section id="second-hand">
+        <h2 class="section-title">Second-Hand Items</h2>
+        <div class="items-container">
+            <div class="item-category" data-category="tvs">
+                <div class="item-icon"><i class="fas fa-tv"></i></div>
+                <div class="item-title">TVs</div>
+            </div>
+            <div class="item-category" data-category="woofers">
+                <div class="item-icon"><i class="fas fa-volume-up"></i></div>
+                <div class="item-title">Woofers</div>
+            </div>
+            <div class="item-category" data-category="microwaves">
+                <div class="item-icon"><i class="fas fa-utensils"></i></div>
+                <div class="item-title">Kitchen</div>
+            </div>
+            <div class="item-category" data-category="fridges">
+                <div class="item-icon"><i class="fas fa-snowflake"></i></div>
+                <div class="item-title">Fridges</div>
+            </div>
+            <div class="item-category" data-category="beds">
+                <div class="item-icon"><i class="fas fa-bed"></i></div>
+                <div class="item-title">Beds</div>
+            </div>
+            <div class="item-category" data-category="laptops">
+                <div class="item-icon"><i class="fas fa-laptop"></i></div>
+                <div class="item-title">Laptops</div>
+            </div>
+            <div class="item-category" data-category="computers">
+                <div class="item-icon"><i class="fas fa-desktop"></i></div>
+                <div class="item-title">Computers</div>
+            </div>
+            <div class="item-category" data-category="phones">
+                <div class="item-icon"><i class="fas fa-mobile-alt"></i></div>
+                <div class="item-title">Phones</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Promotion Page -->
+    <section id="promotion">
+        <h2 class="section-title">Promote Your Products</h2>
+        <div class="promotion-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="product-name">Product Name</label>
+                    <input type="text" id="product-name">
+                </div>
+                <div class="form-group">
+                    <label for="price">Price (KSH)</label>
+                    <input type="number" id="price" step="0.01" min="0" placeholder="0.00">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="location">Location</label>
+                <input type="text" id="location">
+            </div>
+            <div class="form-group">
+                <label for="description">Item Description</label>
+                <textarea id="description"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="product-image">Upload Product Image</label>
+                <input type="file" id="product-image" accept="image/*">
+            </div>
+            <button class="submit-btn" id="promotion-submit">Submit Promotion</button>
+        </div>
+    </section>
+
+        <h2 class="section-title">Our Network Coverage</h2>
+        <div id="kenya-map">
+            <div class="map-overlay"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="counters">
+            <div class="counter-item">
+                <div class="counter-number" data-target="100">0</div>
+                <div class="counter-text">Families Created</div>
+            </div>
+            <div class="counter-item">
+                <div class="counter-number" data-target="1000">0</div>
+                <div class="counter-text">Jobs Connected</div>
+            </div>
+            <div class="counter-item">
+                <div class="counter-number" data-target="50">0</div>
+                <div class="counter-text">Lands Sold</div>
+            </div>
+        </div>
+        <div class="footer-links">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+            <a href="#careers">Careers</a>
+            <a href="#privacy">Privacy Policy</a>
+            <a href="#terms">Terms of Service</a>
+        </div>
+        <div class="copyright">
+            &copy; 2025 DEFUU. All rights reserved. | Designed by AfroGroove Sofware Company(+254-112-410-721)
+        </div>
+    </footer>
+
+    <!-- WhatsApp Float Button -->
+    <a href="https://wa.me/254745558491?text=Hey%2C%20I%20saw%20your%20website%20and%20I%20would%20like%20to%20know%20more%20about%20your%20services." class="whatsapp-float" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- Job Modal -->
+    <div id="job-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 id="modal-title">Available Jobs</h2>
+            <div class="jobs-table-container">
+                <table class="jobs-table">
+                    <thead>
+                        <tr>
+                            <th>Job Type</th>
+                            <th>Location</th>
+                            <th>Salary</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="jobs-table-body">
+                        <!-- Jobs will be populated here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second-hand Items Modal -->
+    <div id="items-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 id="items-modal-title">Available Items</h2>
+            <div class="jobs-table-container">
+                <table class="jobs-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Location</th>
+                            <th>Price</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-table-body">
+                        <!-- Items will be populated here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        // Mobile Menu Toggle
+        const hamburger = document.querySelector('.hamburger');
+        const mobileMenu = document.querySelector('.mobile-menu');
+        const closeMenu = document.querySelector('.close-menu');
+
+        hamburger.addEventListener('click', () => {
+            mobileMenu.classList.add('active');
+        });
+
+        closeMenu.addEventListener('click', () => {
+            mobileMenu.classList.remove('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+            });
+        });
+
+        // Age Validation
+        const ageInput = document.getElementById('age');
+        const ageError = document.getElementById('age-error');
+
+        ageInput.addEventListener('input', () => {
+            if (parseInt(ageInput.value) < 18) {
+                ageError.style.display = 'block';
+            } else {
+                ageError.style.display = 'none';
+            }
+        });
+
+        // Phone Number Validation
+        const phoneInput = document.getElementById('phone');
+        const phoneError = document.getElementById('phone-error');
+
+        phoneInput.addEventListener('input', () => {
+            if (phoneInput.value.length > 15) {
+                phoneError.style.display = 'block';
+            } else {
+                phoneError.style.display = 'none';
+            }
+        });
+
+        // Job Categories Data
+        const jobData = {
+            'house-help': [
+                { type: 'House Help (Mama Fua)', location: 'Nairobi', salary: 'KSH 15,000' },
+                { type: 'House Help (Mama Fua)', location: 'Mombasa', salary: 'KSH 12,000' },
+                { type: 'House Help (Mama Fua)', location: 'Kisumu', salary: 'KSH 10,000' }
+            ],
+            'waitress': [
+                { type: 'Waitress', location: 'Nairobi', salary: 'KSH 20,000' },
+                { type: 'Waitress', location: 'Mombasa', salary: 'KSH 18,000' },
+                { type: 'Waitress', location: 'Nakuru', salary: 'KSH 16,000' }
+            ],
+            'security': [
+                { type: 'Security Guard', location: 'Nairobi', salary: 'KSH 25,000' },
+                { type: 'Security Guard', location: 'Mombasa', salary: 'KSH 22,000' },
+                { type: 'Security Guard', location: 'Eldoret', salary: 'KSH 20,000' }
+            ],
+            'bar-attendant': [
+                { type: 'Bar Attendant', location: 'Nairobi', salary: 'KSH 18,000' },
+                { type: 'Bar Attendant', location: 'Mombasa', salary: 'KSH 16,000' },
+                { type: 'Bar Attendant', location: 'Kisumu', salary: 'KSH 15,000' }
+            ],
+            'chef': [
+                { type: 'Chef', location: 'Nairobi', salary: 'KSH 40,000' },
+                { type: 'Chef', location: 'Mombasa', salary: 'KSH 35,000' },
+                { type: 'Chef', location: 'Nakuru', salary: 'KSH 30,000' }
+            ]
+        };
+
+        // Second-hand Items Data
+        const itemsData = {
+            'tvs': [
+                { item: 'Samsung 42" LED TV', location: 'Nairobi', price: 'KSH 15,000' },
+                { item: 'LG 32" Smart TV', location: 'Mombasa', price: 'KSH 12,000' },
+                { item: 'Sony 50" 4K TV', location: 'Kisumu', price: 'KSH 25,000' }
+            ],
+            'woofers': [
+                { item: 'Sony 1000W Woofer', location: 'Nairobi', price: 'KSH 8,000' },
+                { item: 'JBL 500W Woofer', location: 'Mombasa', price: 'KSH 5,000' },
+                { item: 'Bose Sound System', location: 'Nakuru', price: 'KSH 12,000' }
+            ],
+            'microwaves': [
+                { item: 'Samsung Microwave', location: 'Nairobi', price: 'KSH 7,000' },
+                { item: 'LG Microwave', location: 'Mombasa', price: 'KSH 6,500' },
+                { item: 'Panasonic Microwave', location: 'Eldoret', price: 'KSH 5,500' }
+            ],
+            'fridges': [
+                { item: 'Samsung Fridge', location: 'Nairobi', price: 'KSH 25,000' },
+                { item: 'LG Fridge', location: 'Mombasa', price: 'KSH 22,000' },
+                { item: 'Hisense Fridge', location: 'Kisumu', price: 'KSH 18,000' }
+            ],
+            'beds': [
+                { item: 'Queen Size Bed', location: 'Nairobi', price: 'KSH 12,000' },
+                { item: 'King Size Bed', location: 'Mombasa', price: 'KSH 15,000' },
+                { item: 'Single Bed', location: 'Nakuru', price: 'KSH 6,000' }
+            ],
+            'laptops': [
+                { item: 'Dell Laptop i5', location: 'Nairobi', price: 'KSH 30,000' },
+                { item: 'HP Laptop i3', location: 'Mombasa', price: 'KSH 25,000' },
+                { item: 'Lenovo Laptop i7', location: 'Kisumu', price: 'KSH 45,000' }
+            ],
+            'computers': [
+                { item: 'Desktop Computer i5', location: 'Nairobi', price: 'KSH 35,000' },
+                { item: 'All-in-One PC', location: 'Mombasa', price: 'KSH 40,000' },
+                { item: 'Gaming PC', location: 'Eldoret', price: 'KSH 60,000' }
+            ],
+            'phones': [
+                { item: 'Samsung Galaxy S10', location: 'Nairobi', price: 'KSH 25,000' },
+                { item: 'iPhone X', location: 'Mombasa', price: 'KSH 30,000' },
+                { item: 'Huawei P30', location: 'Kisumu', price: 'KSH 20,000' }
+            ]
+        };
+
+        // Job Category Click Handler
+        document.querySelectorAll('.job-category').forEach(category => {
+            category.addEventListener('click', () => {
+                const categoryType = category.getAttribute('data-category');
+                const modal = document.getElementById('job-modal');
+                const modalTitle = document.getElementById('modal-title');
+                const tableBody = document.getElementById('jobs-table-body');
+                
+                // Set modal title
+                modalTitle.textContent = `${category.querySelector('.job-title').textContent} Jobs`;
+                
+                // Clear previous table content
+                tableBody.innerHTML = '';
+                
+                // Populate table with job data
+                jobData[categoryType].forEach(job => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${job.type}</td>
+                        <td>${job.location}</td>
+                        <td>${job.salary}</td>
+                        <td><button class="add-to-cart" data-job="${job.type}" data-location="${job.location}" data-salary="${job.salary}">Add to Cart</button></td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+                
+                // Show the modal
+                modal.style.display = 'block';
+            });
+        });
+
+        // Second-hand Items Click Handler
+        document.querySelectorAll('.item-category').forEach(category => {
+            category.addEventListener('click', () => {
+                const categoryType = category.getAttribute('data-category');
+                const modal = document.getElementById('items-modal');
+                const modalTitle = document.getElementById('items-modal-title');
+                const tableBody = document.getElementById('items-table-body');
+                
+                // Set modal title
+                modalTitle.textContent = `${category.querySelector('.item-title').textContent}`;
+                
+                // Clear previous table content
+                tableBody.innerHTML = '';
+                
+                // Populate table with items data
+                itemsData[categoryType].forEach(item => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${item.item}</td>
+                        <td>${item.location}</td>
+                        <td>${item.price}</td>
+                        <td><button class="add-to-cart" data-item="${item.item}" data-location="${item.location}" data-price="${item.price}">Add to Cart</button></td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+                
+                // Show the modal
+                modal.style.display = 'block';
+            });
+        });
+
+        // Close Modal
+        document.querySelectorAll('.close-modal').forEach(closeBtn => {
+            closeBtn.addEventListener('click', () => {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            });
+        });
+
+        // Add to Cart Button Handler
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('add-to-cart')) {
+                let message = "Hey, I saw this job on your website. Can I have more info about it?";
+                
+                if (e.target.hasAttribute('data-job')) {
+                    const job = e.target.getAttribute('data-job');
+                    const location = e.target.getAttribute('data-location');
+                    const salary = e.target.getAttribute('data-salary');
+                    message = `Hey, I saw this job (${job}) in ${location} with salary ${salary} on your website. Can I have more info about it?`;
+                } else if (e.target.hasAttribute('data-item')) {
+                    const item = e.target.getAttribute('data-item');
+                    const location = e.target.getAttribute('data-location');
+                    const price = e.target.getAttribute('data-price');
+                    message = `Hey, I saw this item (${item}) in ${location} with price ${price} on your website. Can I have more info about it?`;
+                }
+                
+                const encodedMessage = encodeURIComponent(message);
+                window.open(`https://wa.me/254745558491?text=${encodedMessage}`, '_blank');
+            }
+        });
+
+        // Promotion Form Submission - UPDATED WITH PRICE FORMATTING
+        document.getElementById('promotion-submit').addEventListener('click', () => {
+            const productName = document.getElementById('product-name').value;
+            const price = document.getElementById('price').value;
+            const location = document.getElementById('location').value;
+            const description = document.getElementById('description').value;
+            
+            // Format price to always show .00 at the end
+            let formattedPrice = parseFloat(price).toFixed(2);
+            if (isNaN(formattedPrice)) {
+                formattedPrice = "0.00";
+            }
+            
+            const message = `New Product Promotion:\n\nProduct: ${productName}\nPrice: KSH ${formattedPrice}\nLocation: ${location}\nDescription: ${description}`;
+            const encodedMessage = encodeURIComponent(message);
+            
+            window.open(`https://wa.me/254745558491?text=${encodedMessage}`, '_blank');
+        });
+
+        // Hookup Form Submission - UPDATED TO REDIRECT TO WHATSAPP
+        document.getElementById('hookup-submit').addEventListener('click', () => {
+            const age = document.getElementById('age').value;
+            const countryCode = document.getElementById('country-code').value;
+            const phone = document.getElementById('phone').value;
+            
+            if (parseInt(age) < 18) {
+                ageError.style.display = 'block';
+                return;
+            }
+            
+            if (phone.length > 15) {
+                phoneError.style.display = 'block';
+                return;
+            }
+            
+            // If validation passes, redirect to WhatsApp with the hookup info
+            const message = `New Hookup Request:\n\nAge: ${age}\nPhone: ${countryCode} ${phone}`;
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/254745558491?text=${encodedMessage}`, '_blank');
+        });
+
+        // Animated Counters
+        const counters = document.querySelectorAll('.counter-number');
+        const speed = 200;
+
+        const animateCounters = () => {
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const count = +counter.innerText;
+                const increment = target / speed;
+                
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + increment);
+                    setTimeout(animateCounters, 1);
+                } else {
+                    counter.innerText = target + '+';
+                }
+            });
+        };
+
+        // Initialize counters when they come into view
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounters();
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.counter-item').forEach(item => {
+            observer.observe(item);
+        });
+
+        // Kenya Map with Enhanced Animation
+        function initMap() {
+            const map = L.map('kenya-map').setView([-1.2921, 36.8219], 6);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Kenya towns coordinates
+            const towns = [
+                { name: "Mombasa", lat: -4.0435, lng: 39.6682 },
+                { name: "Nairobi", lat: -1.2921, lng: 36.8219 },
+                { name: "Kisumu", lat: -0.1022, lng: 34.7617 },
+                { name: "Nakuru", lat: -0.3031, lng: 36.0800 },
+                { name: "Eldoret", lat: 0.5143, lng: 35.2698 },
+                { name: "Thika", lat: -1.0333, lng: 37.0833 },
+                { name: "Malindi", lat: -3.2175, lng: 40.1191 },
+                { name: "Kitale", lat: 1.0167, lng: 35.0000 },
+                { name: "Garissa", lat: -0.4567, lng: 39.6583 },
+                { name: "Kakamega", lat: 0.2842, lng: 34.7523 }
+            ];
+            
+            // Add markers for towns with custom icons
+            towns.forEach(town => {
+                const marker = L.marker([town.lat, town.lng])
+                    .addTo(map)
+                    .bindPopup(`<b>${town.name}</b><br>DEFUU Network Coverage`);
+                
+                // Add pulsing animation to markers
+                setTimeout(() => {
+                    marker.openPopup();
+                }, 1000);
+            });
+            
+            // Create a polyline that connects the towns with enhanced styling
+            const townCoordinates = towns.map(town => [town.lat, town.lng]);
+            const polyline = L.polyline([], {
+                color: '#ffcc00',
+                weight: 5,
+                opacity: 0.8,
+                dashArray: '10, 15',
+                lineCap: 'round'
+            }).addTo(map);
+            
+            // Enhanced animation with pulsing effect
+            let i = 0;
+            const animateLine = () => {
+                if (i <= townCoordinates.length) {
+                    const partialCoords = townCoordinates.slice(0, i);
+                    polyline.setLatLngs(partialCoords);
+                    
+                    // Add a temporary marker at the current animation point
+                    if (i > 0 && i < townCoordinates.length) {
+                        const currentPoint = townCoordinates[i-1];
+                        const tempMarker = L.circleMarker(currentPoint, {
+                            radius: 8,
+                            fillColor: '#ffcc00',
+                            color: '#fff',
+                            weight: 2,
+                            opacity: 1,
+                            fillOpacity: 0.8
+                        }).addTo(map);
+                        
+                        // Remove the temporary marker after a short delay
+                        setTimeout(() => {
+                            map.removeLayer(tempMarker);
+                        }, 300);
+                    }
+                    
+                    i++;
+                    setTimeout(animateLine, 600);
+                } else {
+                    // Animation complete - add a final pulse effect
+                    const pulseLine = L.polyline(townCoordinates, {
+                        color: '#ffcc00',
+                        weight: 8,
+                        opacity: 0.6,
+                        dashArray: '15, 20'
+                    }).addTo(map);
+                    
+                    // Remove the pulse line after animation
+                    setTimeout(() => {
+                        map.removeLayer(pulseLine);
+                    }, 1500);
+                    
+                    // Restart animation after a delay
+                    setTimeout(() => {
+                        i = 0;
+                        polyline.setLatLngs([]);
+                        setTimeout(animateLine, 1000);
+                    }, 5000);
+                }
+            };
+            
+            // Start animation when map is in view
+            const mapObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        setTimeout(animateLine, 500);
+                        mapObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.5 });
+            
+            mapObserver.observe(document.getElementById('kenya-map'));
+        }
+
+        // Initialize the map when the page loads
+        window.addEventListener('load', initMap);
+
+        // Close modal when clicking outside of it
+        window.addEventListener('click', (e) => {
+            document.querySelectorAll('.modal').forEach(modal => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+    </script>
+    <!-- Map Section -->
+    <section class="map-section">
+</body>
+</html>
