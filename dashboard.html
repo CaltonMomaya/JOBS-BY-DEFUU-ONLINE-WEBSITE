@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEFUU Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module" src="./firebase-config.js"></script>
+    <style>
+        :root {
+            --primary-color: #0a1f3a;
+            --secondary-color: #1e3a5f;
+            --accent-color: #ffcc00;
+            --text-color: #ffffff;
+            --light-text: #e0e0e0;
+            --error-color: #ff4d4d;
+            --success-color: #4CAF50;
+            --warning-color: #ff9800;
+            --card-bg: #162b4a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 250px;
+            background-color: var(--secondary-color);
+            padding: 1.5rem;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: transform 0.3s;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .admin-logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .admin-subtitle {
+            color: var(--light-text);
+            font-size: 0.9rem;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #3a506b;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* Dashboard Cards */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.total { background-color: rgba(76, 175, 80, 0.2); color: var(--success-color); }
+        .stat-icon.jobs { background-color: rgba(33, 150, 243, 0.2); color: #2196f3; }
+        .stat-icon.items { background-color: rgba(156, 39, 176, 0.2); color: #9c27b0; }
+        .stat-icon.revenue { background-color: rgba(255, 204, 0, 0.2); color: var(--accent-color); }
+        .stat-icon.enquiries { background-color: rgba(255, 152, 0, 0.2); color: var(--warning-color); }
+        .stat-icon.payments { background-color: rgba(76, 175, 80, 0.2); color: var(--success-color); }
+
+        .stat-info h3 {
+            font-size: 2rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-info p {
+            color: var(--light-text);
+            font-size: 0.9rem;
+        }
+
+        /* Charts Section */
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+
+        .chart-title {
+            margin-bottom: 1rem;
+            color: var(--accent-color);
+            font-size: 1.2rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Tables Section */
+        .tables-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .table-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 1.5rem;
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .table-title {
+            color: var(--accent-color);
+            font-size: 1.2rem;
+        }
+
+        .action-btn {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .action-btn:hover {
+            background-color: #e6b800;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            background-color: var(--secondary-color);
+            color: var(--accent-color);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #3a506b;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .status-active { background-color: rgba(76, 175, 80, 0.2); color: var(--success-color); }
+        .status-pending { background-color: rgba(255, 152, 0, 0.2); color: var(--warning-color); }
+        .status-paid { background-color: rgba(33, 150, 243, 0.2); color: #2196f3; }
+        .status-expired { background-color: rgba(255, 77, 77, 0.2); color: var(--error-color); }
+
+        /* Recent Activity */
+        .activity-feed {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #3a506b;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .activity-icon.whatsapp { background-color: rgba(37, 211, 102, 0.2); color: #25D366; }
+        .activity-icon.payment { background-color: rgba(76, 175, 80, 0.2); color: var(--success-color); }
+        .activity-icon.job { background-color: rgba(33, 150, 243, 0.2); color: #2196f3); }
+        .activity-icon.item { background-color: rgba(156, 39, 176, 0.2); color: #9c27b0; }
+
+        .activity-content h4 {
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-time {
+            color: var(--light-text);
+            font-size: 0.85rem;
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            width: 40px;
+            height: 40px;
+            border-radius: 5px;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .mobile-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .charts-container,
+            .tables-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .table-card {
+                padding: 1rem;
+            }
+            
+            .data-table {
+                font-size: 0.9rem;
+            }
+            
+            .data-table th,
+            .data-table td {
+                padding: 0.5rem;
+            }
+        }
+
+        /* Loading States */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 204, 0, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid var(--accent-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Search and Filters */
+        .search-container {
+            margin-bottom: 2rem;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 5px;
+            border: 1px solid #3a506b;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            border: 1px solid #3a506b;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            border-color: var(--accent-color);
+        }
+
+        /* Modal Windows */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1100;
+            overflow: auto;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--accent-color);
+        }
+
+        /* Export and Print Buttons */
+        .export-options {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .export-btn {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            border: 1px solid #3a506b;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .export-btn:hover {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            border-color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-toggle" id="mobileToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="admin-logo">DEFUU Admin</div>
+            <div class="admin-subtitle">Super Admin Dashboard</div>
+        </div>
+        
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt nav-icon"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#jobs" class="nav-link" data-section="jobs">
+                    <i class="fas fa-briefcase nav-icon"></i>
+                    <span>Job Listings</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#items" class="nav-link" data-section="items">
+                    <i class="fas fa-shopping-cart nav-icon"></i>
+                    <span>Second-hand Items</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#enquiries" class="nav-link" data-section="enquiries">
+                    <i class="fas fa-comments nav-icon"></i>
+                    <span>WhatsApp Enquiries</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#payments" class="nav-link" data-section="payments">
+                    <i class="fas fa-credit-card nav-icon"></i>
+                    <span>Payment Records</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#users" class="nav-link" data-section="users">
+                    <i class="fas fa-users nav-icon"></i>
+                    <span>User Management</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#analytics" class="nav-link" data-section="analytics">
+                    <i class="fas fa-chart-bar nav-icon"></i>
+                    <span>Analytics</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#settings" class="nav-link" data-section="settings">
+                    <i class="fas fa-cog nav-icon"></i>
+                    <span>Settings</span>
+                </a>
+            </li>
+        </ul>
+        
+        <div style="margin-top: auto; padding-top: 2rem;">
+            <div class="nav-item">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-external-link-alt nav-icon"></i>
+                    <span>View Main Site</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" class="nav-link" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt nav-icon"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <h1 class="page-title" id="pageTitle">Admin Dashboard</h1>
+            <div class="user-info">
+                <div class="user-avatar">AD</div>
+                <div>
+                    <div>Admin User</div>
+                    <div style="font-size: 0.85rem; color: var(--light-text);">Super Admin</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section (Default) -->
+        <section id="dashboardSection" class="dashboard-section">
+            <!-- Statistics Cards -->
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-icon total">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalListings">0</h3>
+                        <p>Total Listings</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon jobs">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalJobs">0</h3>
+                        <p>Job Listings</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon items">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalItems">0</h3>
+                        <p>Second-hand Items</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon enquiries">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalEnquiries">0</h3>
+                        <p>WhatsApp Enquiries</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon payments">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalPayments">0</h3>
+                        <p>Successful Payments</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon revenue">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalRevenue">KSH 0</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h3 class="chart-title">Listings Overview</h3>
+                    <div class="chart-container">
+                        <canvas id="listingsChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">Revenue Trends</h3>
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="activity-feed">
+                <h3 class="chart-title">Recent Activity</h3>
+                <div id="activityFeed">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Jobs Management Section -->
+        <section id="jobsSection" class="dashboard-section" style="display: none;">
+            <div class="table-header">
+                <h3 class="table-title">Job Listings Management</h3>
+                <div class="export-options">
+                    <button class="export-btn">
+                        <i class="fas fa-file-export"></i> Export CSV
+                    </button>
+                    <button class="export-btn">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+            </div>
+            
+            <div class="search-container">
+                <input type="text" class="search-box" id="jobsSearch" placeholder="Search jobs...">
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="active">Active</button>
+                    <button class="filter-btn" data-filter="expired">Expired</button>
+                    <button class="filter-btn" data-filter="urgent">Urgent</button>
+                </div>
+            </div>
+            
+            <div class="table-card">
+                <table class="data-table" id="jobsTable">
+                    <thead>
+                        <tr>
+                            <th>Job Title</th>
+                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Salary</th>
+                            <th>Posted</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="jobsTableBody">
+                        <!-- Jobs will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Items Management Section -->
+        <section id="itemsSection" class="dashboard-section" style="display: none;">
+            <div class="table-header">
+                <h3 class="table-title">Second-hand Items Management</h3>
+                <div class="export-options">
+                    <button class="export-btn">
+                        <i class="fas fa-file-export"></i> Export CSV
+                    </button>
+                    <button class="export-btn">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+            </div>
+            
+            <div class="search-container">
+                <input type="text" class="search-box" id="itemsSearch" placeholder="Search items...">
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="available">Available</button>
+                    <button class="filter-btn" data-filter="sold">Sold</button>
+                    <button class="filter-btn" data-filter="tvs">TVs</button>
+                    <button class="filter-btn" data-filter="phones">Phones</button>
+                </div>
+            </div>
+            
+            <div class="table-card">
+                <table class="data-table" id="itemsTable">
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Condition</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsTableBody">
+                        <!-- Items will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- WhatsApp Enquiries Section -->
+        <section id="enquiriesSection" class="dashboard-section" style="display: none;">
+            <div class="table-header">
+                <h3 class="table-title">WhatsApp Enquiries Tracking</h3>
+                <div class="export-options">
+                    <button class="export-btn">
+                        <i class="fas fa-file-export"></i> Export CSV
+                    </button>
+                    <button class="export-btn">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+            </div>
+            
+            <div class="search-container">
+                <input type="text" class="search-box" id="enquiriesSearch" placeholder="Search enquiries...">
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="new">New</button>
+                    <button class="filter-btn" data-filter="responded">Responded</button>
+                    <button class="filter-btn" data-filter="converted">Converted</button>
+                </div>
+            </div>
+            
+            <div class="table-card">
+                <table class="data-table" id="enquiriesTable">
+                    <thead>
+                        <tr>
+                            <th>Enquiry Type</th>
+                            <th>Item/Job</th>
+                            <th>Contact</th>
+                            <th>Message</th>
+                            <th>Timestamp</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="enquiriesTableBody">
+                        <!-- Enquiries will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Payment Records Section -->
+        <section id="paymentsSection" class="dashboard-section" style="display: none;">
+            <div class="table-header">
+                <h3 class="table-title">Payment Records</h3>
+                <div class="export-options">
+                    <button class="export-btn">
+                        <i class="fas fa-file-export"></i> Export CSV
+                    </button>
+                    <button class="export-btn">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+            </div>
+            
+            <div class="search-container">
+                <input type="text" class="search-box" id="paymentsSearch" placeholder="Search payments...">
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="completed">Completed</button>
+                    <button class="filter-btn" data-filter="pending">Pending</button>
+                    <button class="filter-btn" data-filter="failed">Failed</button>
+                </div>
+            </div>
+            
+            <div class="table-card">
+                <table class="data-table" id="paymentsTable">
+                    <thead>
+                        <tr>
+                            <th>Payment ID</th>
+                            <th>User</th>
+                            <th>Amount</th>
+                            <th>Type</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Receipt</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentsTableBody">
+                        <!-- Payments will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Other sections (Users, Analytics, Settings) would follow similar structure -->
+    </main>
+
+    <!-- Modals -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 id="modalTitle">Details</h2>
+            <div id="modalContent">
+                <!-- Dynamic content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { database, ref, onValue, update, remove } from './firebase-config.js';
+        
+        // Initialize variables
+        let currentSection = 'dashboard';
+        let jobsData = [];
+        let itemsData = [];
+        let enquiriesData = [];
+        let paymentsData = [];
+        
+        // DOM Elements
+        const sidebar = document.getElementById('sidebar');
+        const mobileToggle = document.getElementById('mobileToggle');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('.dashboard-section');
+        
+        // Chart instances
+        let listingsChart = null;
+        let revenueChart = null;
+        
+        // Mobile Menu Toggle
+        mobileToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+        
+        // Navigation
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // Remove active class from all links
+                navLinks.forEach(l => l.classList.remove('active'));
+                
+                // Add active class to clicked link
+                link.classList.add('active');
+                
+                // Get target section
+                currentSection = link.getAttribute('data-section');
+                
+                // Update page title
+                document.getElementById('pageTitle').textContent = link.querySelector('span').textContent;
+                
+                // Show target section, hide others
+                sections.forEach(section => {
+                    section.style.display = 'none';
+                });
+                
+                document.getElementById(`${currentSection}Section`).style.display = 'block';
+                
+                // Load section data
+                loadSectionData(currentSection);
+                
+                // Close mobile menu on mobile
+                if (window.innerWidth <= 1024) {
+                    sidebar.classList.remove('active');
+                }
+            });
+        });
+        
+        // Initialize dashboard
+        function initializeDashboard() {
+            loadDashboardStats();
+            initializeCharts();
+            loadRecentActivity();
+            loadSectionData('jobs');
+            loadSectionData('items');
+            loadSectionData('enquiries');
+            loadSectionData('payments');
+        }
+        
+        // Load dashboard statistics
+        function loadDashboardStats() {
+            // Load jobs count
+            const jobsRef = ref(database, 'jobs');
+            onValue(jobsRef, (snapshot) => {
+                const data = snapshot.val();
+                let totalJobs = 0;
+                
+                if (data) {
+                    Object.keys(data).forEach(category => {
+                        const categoryJobs = data[category];
+                        totalJobs += Object.keys(categoryJobs || {}).length;
+                    });
+                }
+                
+                document.getElementById('totalJobs').textContent = totalJobs;
+                updateTotalListings();
+            });
+            
+            // Load items count
+            const itemsRef = ref(database, 'secondhandItems');
+            onValue(itemsRef, (snapshot) => {
+                const data = snapshot.val();
+                let totalItems = 0;
+                
+                if (data) {
+                    Object.keys(data).forEach(category => {
+                        const categoryItems = data[category];
+                        totalItems += Object.keys(categoryItems || {}).length;
+                    });
+                }
+                
+                document.getElementById('totalItems').textContent = totalItems;
+                updateTotalListings();
+            });
+            
+            // Load enquiries (you need to store these in Firebase)
+            // For now, using localStorage as example
+            const enquiries = JSON.parse(localStorage.getItem('whatsappEnquiries') || '[]');
+            document.getElementById('totalEnquiries').textContent = enquiries.length;
+            
+            // Load payments (you need to implement payment tracking)
+            const payments = JSON.parse(localStorage.getItem('paymentRecords') || '[]');
+            document.getElementById('totalPayments').textContent = payments.length;
+            
+            // Calculate revenue
+            let totalRevenue = 0;
+            payments.forEach(payment => {
+                if (payment.status === 'completed') {
+                    totalRevenue += parseFloat(payment.amount) || 0;
+                }
+            });
+            document.getElementById('totalRevenue').textContent = `KSH ${totalRevenue.toLocaleString()}`;
+        }
+        
+        function updateTotalListings() {
+            const totalJobs = parseInt(document.getElementById('totalJobs').textContent) || 0;
+            const totalItems = parseInt(document.getElementById('totalItems').textContent) || 0;
+            document.getElementById('totalListings').textContent = totalJobs + totalItems;
+        }
+        
+        // Initialize charts
+        function initializeCharts() {
+            const listingsCtx = document.getElementById('listingsChart').getContext('2d');
+            listingsChart = new Chart(listingsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['House Help', 'Waitress', 'Security', 'Bar Attendant', 'Chef', 'TVs', 'Phones', 'Fridges'],
+                    datasets: [{
+                        label: 'Active Listings',
+                        data: [12, 19, 8, 15, 7, 22, 18, 14],
+                        backgroundColor: 'rgba(255, 204, 0, 0.7)',
+                        borderColor: 'rgba(255, 204, 0, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: 'var(--light-text)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: 'var(--light-text)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'var(--text-color)'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            revenueChart = new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Revenue (KSH)',
+                        data: [15000, 22000, 18000, 25000, 30000, 28000, 35000, 40000, 38000, 42000, 45000, 50000],
+                        backgroundColor: 'rgba(76, 175, 80, 0.2)',
+                        borderColor: 'rgba(76, 175, 80, 1)',
+                        borderWidth: 2,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: 'var(--light-text)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: 'var(--light-text)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'var(--text-color)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Load recent activity
+        function loadRecentActivity() {
+            const activityFeed = document.getElementById('activityFeed');
+            
+            // Sample activity data
+            const activities = [
+                {
+                    type: 'whatsapp',
+                    icon: 'fab fa-whatsapp',
+                    title: 'New WhatsApp Enquiry',
+                    description: 'John Doe enquired about Chef position',
+                    time: '10 minutes ago'
+                },
+                {
+                    type: 'payment',
+                    icon: 'fas fa-credit-card',
+                    title: 'Payment Received',
+                    description: 'KSH 15,000 for job promotion',
+                    time: '1 hour ago'
+                },
+                {
+                    type: 'job',
+                    icon: 'fas fa-briefcase',
+                    title: 'New Job Listing',
+                    description: 'Waitress position added in Nairobi',
+                    time: '2 hours ago'
+                },
+                {
+                    type: 'item',
+                    icon: 'fas fa-tv',
+                    title: 'Item Sold',
+                    description: 'Samsung TV marked as sold',
+                    time: '5 hours ago'
+                },
+                {
+                    type: 'whatsapp',
+                    icon: 'fab fa-whatsapp',
+                    title: 'WhatsApp Enquiry',
+                    description: 'Sarah enquired about iPhone 13',
+                    time: '1 day ago'
+                }
+            ];
+            
+            activityFeed.innerHTML = '';
+            
+            activities.forEach(activity => {
+                const activityItem = document.createElement('div');
+                activityItem.className = 'activity-item';
+                activityItem.innerHTML = `
+                    <div class="activity-icon ${activity.type}">
+                        <i class="${activity.icon}"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4>${activity.title}</h4>
+                        <p>${activity.description}</p>
+                        <div class="activity-time">${activity.time}</div>
+                    </div>
+                `;
+                activityFeed.appendChild(activityItem);
+            });
+        }
+        
+        // Load section data
+        function loadSectionData(section) {
+            switch(section) {
+                case 'jobs':
+                    loadJobsData();
+                    break;
+                case 'items':
+                    loadItemsData();
+                    break;
+                case 'enquiries':
+                    loadEnquiriesData();
+                    break;
+                case 'payments':
+                    loadPaymentsData();
+                    break;
+                default:
+                    break;
+            }
+        }
+        
+        // Load jobs data
+        function loadJobsData() {
+            const jobsRef = ref(database, 'jobs');
+            onValue(jobsRef, (snapshot) => {
+                const data = snapshot.val();
+                jobsData = [];
+                
+                if (data) {
+                    Object.keys(data).forEach(category => {
+                        const categoryJobs = data[category];
+                        if (categoryJobs) {
+                            Object.keys(categoryJobs).forEach(jobId => {
+                                const job = categoryJobs[jobId];
+                                job.id = jobId;
+                                job.category = category;
+                                jobsData.push(job);
+                            });
+                        }
+                    });
+                }
+                
+                renderJobsTable(jobsData);
+            });
+        }
+        
+        // Render jobs table
+        function renderJobsTable(jobs) {
+            const tableBody = document.getElementById('jobsTableBody');
+            tableBody.innerHTML = '';
+            
+            if (jobs.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2rem;">
+                            No job listings found
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            jobs.forEach(job => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${job.title || job.jobTitle || 'Untitled'}</td>
+                    <td>${job.category || 'Uncategorized'}</td>
+                    <td>${job.location || 'Not specified'}</td>
+                    <td>${job.salary || job.salaryRange || 'Negotiable'}</td>
+                    <td>${formatDate(job.timestamp)}</td>
+                    <td>
+                        <span class="status-badge status-active">
+                            ${job.status || 'Active'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="action-btn" onclick="viewJobDetails('${job.id}', '${job.category}')">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="action-btn" style="background-color: var(--error-color); margin-left: 0.5rem;" 
+                                onclick="deleteJob('${job.id}', '${job.category}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Load items data
+        function loadItemsData() {
+            const itemsRef = ref(database, 'secondhandItems');
+            onValue(itemsRef, (snapshot) => {
+                const data = snapshot.val();
+                itemsData = [];
+                
+                if (data) {
+                    Object.keys(data).forEach(category => {
+                        const categoryItems = data[category];
+                        if (categoryItems) {
+                            Object.keys(categoryItems).forEach(itemId => {
+                                const item = categoryItems[itemId];
+                                item.id = itemId;
+                                item.category = category;
+                                itemsData.push(item);
+                            });
+                        }
+                    });
+                }
+                
+                renderItemsTable(itemsData);
+            });
+        }
+        
+        // Render items table
+        function renderItemsTable(items) {
+            const tableBody = document.getElementById('itemsTableBody');
+            tableBody.innerHTML = '';
+            
+            if (items.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2rem;">
+                            No items found
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            items.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.title || item.itemName || 'Untitled'}</td>
+                    <td>${item.category || 'Uncategorized'}</td>
+                    <td>KSH ${item.price || '0'}</td>
+                    <td>${item.condition || 'Not specified'}</td>
+                    <td>${item.location || 'Not specified'}</td>
+                    <td>
+                        <span class="status-badge ${item.status === 'sold' ? 'status-expired' : 'status-active'}">
+                            ${item.status || 'Available'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="action-btn" onclick="viewItemDetails('${item.id}', '${item.category}')">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="action-btn" style="background-color: var(--error-color); margin-left: 0.5rem;" 
+                                onclick="deleteItem('${item.id}', '${item.category}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Load enquiries data
+        function loadEnquiriesData() {
+            // For now, use localStorage. In production, store in Firebase
+            const enquiries = JSON.parse(localStorage.getItem('whatsappEnquiries') || '[]');
+            enquiriesData = enquiries;
+            renderEnquiriesTable(enquiries);
+        }
+        
+        // Render enquiries table
+        function renderEnquiriesTable(enquiries) {
+            const tableBody = document.getElementById('enquiriesTableBody');
+            tableBody.innerHTML = '';
+            
+            if (enquiries.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2rem;">
+                            No enquiries found
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            enquiries.forEach(enquiry => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${enquiry.type || 'General'}</td>
+                    <td>${enquiry.item || enquiry.job || 'Not specified'}</td>
+                    <td>${enquiry.contact || 'No contact'}</td>
+                    <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        ${enquiry.message || 'No message'}
+                    </td>
+                    <td>${formatDate(enquiry.timestamp)}</td>
+                    <td>
+                        <span class="status-badge ${enquiry.status === 'responded' ? 'status-paid' : 
+                                                   enquiry.status === 'converted' ? 'status-active' : 'status-pending'}">
+                            ${enquiry.status || 'New'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="action-btn" onclick="viewEnquiryDetails(${enquiry.id})">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <a href="https://wa.me/${enquiry.phone || ''}" target="_blank" class="action-btn" 
+                           style="background-color: #25D366; margin-left: 0.5rem;">
+                            <i class="fab fa-whatsapp"></i> Reply
+                        </a>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Load payments data
+        function loadPaymentsData() {
+            // For now, use localStorage. In production, integrate with payment gateway API
+            const payments = JSON.parse(localStorage.getItem('paymentRecords') || '[]');
+            paymentsData = payments;
+            renderPaymentsTable(payments);
+        }
+        
+        // Render payments table
+        function renderPaymentsTable(payments) {
+            const tableBody = document.getElementById('paymentsTableBody');
+            tableBody.innerHTML = '';
+            
+            if (payments.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2rem;">
+                            No payment records found
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            payments.forEach(payment => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${payment.id || 'N/A'}</td>
+                    <td>${payment.user || 'Anonymous'}</td>
+                    <td>KSH ${payment.amount || '0'}</td>
+                    <td>${payment.type || 'Promotion'}</td>
+                    <td>${formatDate(payment.date)}</td>
+                    <td>
+                        <span class="status-badge ${payment.status === 'completed' ? 'status-active' : 
+                                                   payment.status === 'pending' ? 'status-pending' : 'status-expired'}">
+                            ${payment.status || 'Unknown'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="action-btn" onclick="viewReceipt('${payment.id}')">
+                            <i class="fas fa-receipt"></i> Receipt
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Format date
+        function formatDate(timestamp) {
+            if (!timestamp) return 'N/A';
+            
+            const date = new Date(timestamp);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        // View job details
+        window.viewJobDetails = function(jobId, category) {
+            const modal = document.getElementById('detailModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalContent = document.getElementById('modalContent');
+            
+            // Find the job
+            const job = jobsData.find(j => j.id === jobId && j.category === category);
+            
+            if (job) {
+                modalTitle.textContent = 'Job Details';
+                modalContent.innerHTML = `
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <h3 style="color: var(--accent-color); margin-bottom: 0.5rem;">Basic Info</h3>
+                            <p><strong>Title:</strong> ${job.title || job.jobTitle}</p>
+                            <p><strong>Category:</strong> ${job.category}</p>
+                            <p><strong>Location:</strong> ${job.location}</p>
+                            <p><strong>Salary:</strong> ${job.salary || job.salaryRange}</p>
+                            <p><strong>Job Type:</strong> ${job.jobType || 'Not specified'}</p>
+                        </div>
+                        <div>
+                            <h3 style="color: var(--accent-color); margin-bottom: 0.5rem;">Contact Info</h3>
+                            <p><strong>Contact Name:</strong> ${job.contactName || 'Not specified'}</p>
+                            <p><strong>Phone:</strong> ${job.contactPhone || 'Not specified'}</p>
+                            <p><strong>Email:</strong> ${job.contactEmail || 'Not specified'}</p>
+                            <p><strong>Posted:</strong> ${formatDate(job.timestamp)}</p>
+                            <p><strong>Status:</strong> ${job.status || 'Active'}</p>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem;">
+                        <h3 style="color: var(--accent-color); margin-bottom: 0.5rem;">Description</h3>
+                        <p>${job.description || job.jobDescription || 'No description provided'}</p>
+                    </div>
+                    <div style="margin-top: 1.5rem;">
+                        <h3 style="color: var(--accent-color); margin-bottom: 0.5rem;">Requirements</h3>
+                        <p>${job.requirements || 'No requirements specified'}</p>
+                    </div>
+                `;
+            } else {
+                modalContent.innerHTML = '<p>Job details not found.</p>';
+            }
+            
+            modal.style.display = 'block';
+        };
+        
+        // View item details
+        window.viewItemDetails = function(itemId, category) {
+            const modal = document.getElementById('detailModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalContent = document.getElementById('modalContent');
+            
+            // Find the item
+            const item = itemsData.find(i => i.id === itemId && i.category === category);
+            
+            if (item) {
+                modalTitle.textContent = 'Item Details';
+                modalContent.innerHTML = `
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <h3 style="color: var(--accent-color); margin-bottom: 0.5rem;">Basic Info</h3>
+                            <p><strong>Name:</strong> ${item.title || item.itemName}</p>
+                            <p><strong>Category:</strong> ${item.category}</p>
+                            <p><strong>Price:</strong> KSH ${item.price}</p>
+                            <p><strong>Condition:</strong> ${item.condition}</p>
+                            <p><strong>Location:</strong> ${item.location}</p>
+                        </div>
+                        <div>
+                            <h3 style="color: var(--accent-color); margin-bottom: 0.5rem;">Seller Info</h3>
+                            <p><strong>Seller Name:</strong> ${item.sellerName || item.contactName || 'Not specified'}</p>
+                            <p><strong>Phone:</strong> ${item.sellerPhone || item.contactPhone || 'Not specified'}</p>
+                            <p><strong>Posted:</strong> ${formatDate(item.timestamp)}</p>
+                            <p><strong>Status:</strong> ${item.status || 'Available'}</p>
+                            <p><strong>Negotiable:</strong> ${item.negotiable || 'No'}</p>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem;">
+                        <h3 style="color: var(--accent-color); margin-bottom: 0.5rem;">Description</h3>
+                        <p>${item.description || item.itemDescription || 'No description provided'}</p>
+                    </div>
+                    ${item.brand || item.model ? `
+                    <div style="margin-top: 1.5rem;">
+                        <h3 style="color: var(--accent-color); margin-bottom: 0.5rem;">Specifications</h3>
+                        <p><strong>Brand:</strong> ${item.brand || 'Not specified'}</p>
+                        <p><strong>Model:</strong> ${item.model || 'Not specified'}</p>
+                    </div>
+                    ` : ''}
+                `;
+            } else {
+                modalContent.innerHTML = '<p>Item details not found.</p>';
+            }
+            
+            modal.style.display = 'block';
+        };
+        
+        // Delete job
+        window.deleteJob = function(jobId, category) {
+            if (confirm('Are you sure you want to delete this job listing?')) {
+                const jobRef = ref(database, `jobs/${category}/${jobId}`);
+                remove(jobRef)
+                    .then(() => {
+                        alert('Job deleted successfully!');
+                        loadJobsData();
+                    })
+                    .catch(error => {
+                        alert('Error deleting job: ' + error.message);
+                    });
+            }
+        };
+        
+        // Delete item
+        window.deleteItem = function(itemId, category) {
+            if (confirm('Are you sure you want to delete this item?')) {
+                const itemRef = ref(database, `secondhandItems/${category}/${itemId}`);
+                remove(itemRef)
+                    .then(() => {
+                        alert('Item deleted successfully!');
+                        loadItemsData();
+                    })
+                    .catch(error => {
+                        alert('Error deleting item: ' + error.message);
+                    });
+            }
+        };
+        
+        // View enquiry details
+        window.viewEnquiryDetails = function(enquiryId) {
+            const enquiry = enquiriesData.find(e => e.id === enquiryId);
+            
+            if (enquiry) {
+                const modal = document.getElementById('detailModal');
+                const modalTitle = document.getElementById('modalTitle');
+                const modalContent = document.getElementById('modalContent');
+                
+                modalTitle.textContent = 'Enquiry Details';
+                modalContent.innerHTML = `
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <h3 style="color: var(--accent-color); margin-bottom: 0.5rem;">Enquiry Info</h3>
+                            <p><strong>Type:</strong> ${enquiry.type}</p>
+                            <p><strong>Item/Job:</strong> ${enquiry.item || enquiry.job}</p>
+                            <p><strong>Timestamp:</strong> ${formatDate(enquiry.timestamp)}</p>
+                            <p><strong>Status:</strong> ${enquiry.status || 'New'}</p>
+                        </div>
+                        <div>
+                            <h3 style="color: var(--accent-color); margin-bottom: 0.5rem;">Contact Info</h3>
+                            <p><strong>Contact:</strong> ${enquiry.contact}</p>
+                            <p><strong>Phone:</strong> ${enquiry.phone || 'Not provided'}</p>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem;">
+                        <h3 style="color: var(--accent-color); margin-bottom: 0.5rem;">Message</h3>
+                        <p style="background-color: var(--secondary-color); padding: 1rem; border-radius: 5px;">
+                            ${enquiry.message}
+                        </p>
+                    </div>
+                `;
+                
+                modal.style.display = 'block';
+            }
+        };
+        
+        // View receipt
+        window.viewReceipt = function(paymentId) {
+            const payment = paymentsData.find(p => p.id === paymentId);
+            
+            if (payment) {
+                const modal = document.getElementById('detailModal');
+                const modalTitle = document.getElementById('modalTitle');
+                const modalContent = document.getElementById('modalContent');
+                
+                modalTitle.textContent = 'Payment Receipt';
+                modalContent.innerHTML = `
+                    <div style="text-align: center; margin-bottom: 2rem;">
+                        <div style="font-size: 2rem; color: var(--accent-color); margin-bottom: 0.5rem;">
+                            <i class="fas fa-receipt"></i>
+                        </div>
+                        <h2 style="color: var(--accent-color);">Payment Receipt</h2>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                        <div>
+                            <h3 style="color: var(--accent-color); margin-bottom: 0.5rem;">Payment Details</h3>
+                            <p><strong>Payment ID:</strong> ${payment.id}</p>
+                            <p><strong>Amount:</strong> KSH ${payment.amount}</p>
+                            <p><strong>Type:</strong> ${payment.type}</p>
+                            <p><strong>Date:</strong> ${formatDate(payment.date)}</p>
+                            <p><strong>Status:</strong> ${payment.status}</p>
+                        </div>
+                        <div>
+                            <h3 style="color: var(--accent-color); margin-bottom: 0.5rem;">User Details</h3>
+                            <p><strong>User:</strong> ${payment.user}</p>
+                            <p><strong>Email:</strong> ${payment.email || 'Not provided'}</p>
+                            <p><strong>Phone:</strong> ${payment.phone || 'Not provided'}</p>
+                        </div>
+                    </div>
+                    
+                    ${payment.reference ? `
+                    <div style="margin-top: 1.5rem;">
+                        <h3 style="color: var(--accent-color); margin-bottom: 0.5rem;">Transaction Reference</h3>
+                        <p><strong>Reference:</strong> ${payment.reference}</p>
+                    </div>
+                    ` : ''}
+                    
+                    <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #3a506b;">
+                        <p style="text-align: center; color: var(--light-text);">
+                            This is an automatically generated receipt. For any queries, contact support.
+                        </p>
+                        <div style="text-align: center; margin-top: 1rem;">
+                            <button class="action-btn" onclick="printReceipt('${payment.id}')">
+                                <i class="fas fa-print"></i> Print Receipt
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                modal.style.display = 'block';
+            }
+        };
+        
+        // Print receipt
+        window.printReceipt = function(paymentId) {
+            // Implement print functionality
+            window.print();
+        };
+        
+        // Close modal
+        document.querySelector('.close-modal').addEventListener('click', () => {
+            document.getElementById('detailModal').style.display = 'none';
+        });
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('detailModal');
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+        
+        // Search functionality
+        document.getElementById('jobsSearch')?.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredJobs = jobsData.filter(job => 
+                (job.title || job.jobTitle || '').toLowerCase().includes(searchTerm) ||
+                (job.location || '').toLowerCase().includes(searchTerm) ||
+                (job.category || '').toLowerCase().includes(searchTerm)
+            );
+            renderJobsTable(filteredJobs);
+        });
+        
+        document.getElementById('itemsSearch')?.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredItems = itemsData.filter(item => 
+                (item.title || item.itemName || '').toLowerCase().includes(searchTerm) ||
+                (item.location || '').toLowerCase().includes(searchTerm) ||
+                (item.category || '').toLowerCase().includes(searchTerm)
+            );
+            renderItemsTable(filteredItems);
+        });
+        
+        // Initialize the dashboard when page loads
+        document.addEventListener('DOMContentLoaded', initializeDashboard);
+        
+        // Logout functionality
+        document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to logout?')) {
+                // Clear admin session (you should implement proper authentication)
+                localStorage.removeItem('adminAuth');
+                window.location.href = 'index.html';
+            }
+        });
+        
+        // Filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class from all filter buttons in the same container
+                this.parentElement.querySelectorAll('.filter-btn').forEach(b => 
+                    b.classList.remove('active')
+                );
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                // Apply filter based on data-filter attribute
+                const filter = this.getAttribute('data-filter');
+                // You would implement filtering logic here based on the current section
+            });
+        });
+        
+        // Export functionality (basic example)
+        document.querySelectorAll('.export-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                alert('Export functionality would be implemented here');
+                // In production, you would generate CSV/Excel files from the data
+            });
+        });
+        
+        // Auto-refresh data every 30 seconds
+        setInterval(() => {
+            if (currentSection === 'dashboard') {
+                loadDashboardStats();
+                loadRecentActivity();
+            } else {
+                loadSectionData(currentSection);
+            }
+        }, 30000);
+    </script>
+</body>
+</html>

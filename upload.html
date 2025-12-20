@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEFUU - Quick Upload</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0a1f3a;
+            --secondary-color: #1e3a5f;
+            --accent-color: #ffcc00;
+            --text-color: #ffffff;
+            --light-text: #e0e0e0;
+            --error-color: #ff4d4d;
+            --success-color: #4CAF50;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--primary-color);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        .back-btn {
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.3s;
+        }
+
+        .back-btn:hover {
+            color: var(--accent-color);
+        }
+
+        /* Main Content */
+        main {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--accent-color);
+            font-size: 2rem;
+        }
+
+        /* Category Selection */
+        .category-selection {
+            background-color: var(--secondary-color);
+            padding: 2rem;
+            border-radius: 10px;
+        }
+
+        .selection-title {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--accent-color);
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .category-card {
+            background-color: var(--primary-color);
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+        }
+
+        .category-card.selected {
+            border-color: var(--accent-color);
+            background-color: rgba(255, 204, 0, 0.1);
+        }
+
+        .category-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-color);
+        }
+
+        /* Upload Form */
+        .upload-form {
+            background-color: var(--secondary-color);
+            padding: 2rem;
+            border-radius: 10px;
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .upload-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--light-text);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 5px;
+            border: 1px solid #3a506b;
+            background-color: #1e3a5f;
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Buttons */
+        .form-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border-radius: 5px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: #e6b800;
+        }
+
+        .btn-secondary {
+            background-color: #3a506b;
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #4a6080;
+        }
+
+        /* Status Messages */
+        .status-message {
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .status-message.success {
+            background-color: rgba(76, 175, 80, 0.2);
+            border: 1px solid var(--success-color);
+            color: #a5d6a7;
+            display: block;
+        }
+
+        .status-message.error {
+            background-color: rgba(255, 77, 77, 0.2);
+            border: 1px solid var(--error-color);
+            color: #ffb3b3;
+            display: block;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--secondary-color);
+            padding: 2rem;
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        .copyright {
+            color: var(--light-text);
+            font-size: 0.9rem;
+        }
+
+        /* Success Screen */
+        .success-screen {
+            background-color: var(--secondary-color);
+            padding: 3rem;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .success-screen.active {
+            display: block;
+        }
+
+        .success-icon {
+            font-size: 3rem;
+            color: var(--success-color);
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .category-grid {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            }
+            
+            .form-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo">DEFUU Platform</a>
+            <a href="index.html" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Main Page
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <h1 class="page-title">Quick Post</h1>
+        
+        <div class="quick-upload-container">
+            <!-- Category Selection -->
+            <div class="category-selection" id="categorySelection">
+                <h2 class="selection-title">What do you want to post?</h2>
+                <div class="category-grid" id="categoryGrid">
+                    <!-- Job Categories -->
+                    <div class="category-card" data-category="house-help" data-type="job">
+                        <div class="category-icon"><i class="fas fa-home"></i></div>
+                        <h3>House Help</h3>
+                    </div>
+                    <div class="category-card" data-category="waitress" data-type="job">
+                        <div class="category-icon"><i class="fas fa-utensils"></i></div>
+                        <h3>Waitress</h3>
+                    </div>
+                    <div class="category-card" data-category="security" data-type="job">
+                        <div class="category-icon"><i class="fas fa-shield-alt"></i></div>
+                        <h3>Security</h3>
+                    </div>
+                    <div class="category-card" data-category="bar-attendant" data-type="job">
+                        <div class="category-icon"><i class="fas fa-glass-cheers"></i></div>
+                        <h3>Bar Attendant</h3>
+                    </div>
+                    <div class="category-card" data-category="chef" data-type="job">
+                        <div class="category-icon"><i class="fas fa-utensil-spoon"></i></div>
+                        <h3>Chef</h3>
+                    </div>
+
+                    <!-- Second-hand Items -->
+                    <div class="category-card" data-category="tvs" data-type="item">
+                        <div class="category-icon"><i class="fas fa-tv"></i></div>
+                        <h3>TVs</h3>
+                    </div>
+                    <div class="category-card" data-category="woofers" data-type="item">
+                        <div class="category-icon"><i class="fas fa-volume-up"></i></div>
+                        <h3>Woofers</h3>
+                    </div>
+                    <div class="category-card" data-category="fridges" data-type="item">
+                        <div class="category-icon"><i class="fas fa-snowflake"></i></div>
+                        <h3>Fridges</h3>
+                    </div>
+                    <div class="category-card" data-category="phones" data-type="item">
+                        <div class="category-icon"><i class="fas fa-mobile-alt"></i></div>
+                        <h3>Phones</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Form -->
+            <div class="upload-form" id="uploadForm">
+                <h2 class="selection-title" id="formTitle">Post Your Listing</h2>
+                
+                <div class="status-message" id="statusMessage"></div>
+
+                <!-- Quick Form -->
+                <form id="quickForm">
+                    <div class="form-group">
+                        <label for="title">Title/Item Name *</label>
+                        <input type="text" id="title" placeholder="e.g., Experienced House Help Needed" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Description *</label>
+                        <textarea id="description" placeholder="Describe what you're offering..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="location">Location *</label>
+                        <input type="text" id="location" placeholder="e.g., Nairobi, Westlands" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="price" id="priceLabel">Price/Salary (KSH) *</label>
+                        <input type="text" id="price" placeholder="e.g., 15,000 - 20,000 KSH" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactName">Your Name *</label>
+                        <input type="text" id="contactName" placeholder="e.g., John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactPhone">Contact Phone *</label>
+                        <input type="tel" id="contactPhone" placeholder="e.g., 0712345678" required>
+                    </div>
+                    
+                    <div class="form-buttons">
+                        <button type="button" class="btn btn-secondary" id="backBtn">Back</button>
+                        <button type="button" class="btn btn-primary" id="submitBtn">Post Listing</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Success Screen -->
+            <div class="success-screen" id="successScreen">
+                <div class="success-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h2>Listing Posted Successfully!</h2>
+                <p>Your listing has been posted and is now live on DEFUU Platform.</p>
+                <div class="form-buttons" style="justify-content: center; margin-top: 2rem;">
+                    <button type="button" class="btn btn-secondary" id="postAnotherBtn">Post Another</button>
+                    <button type="button" class="btn btn-primary" id="viewNowBtn">View on Main Page</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="copyright">
+            &copy; 2025 DEFUU Platform. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const categoryCards = document.querySelectorAll('.category-card');
+        const categorySelection = document.getElementById('categorySelection');
+        const uploadForm = document.getElementById('uploadForm');
+        const successScreen = document.getElementById('successScreen');
+        const formTitle = document.getElementById('formTitle');
+        const submitBtn = document.getElementById('submitBtn');
+        const backBtn = document.getElementById('backBtn');
+        const statusMessage = document.getElementById('statusMessage');
+        const postAnotherBtn = document.getElementById('postAnotherBtn');
+        const viewNowBtn = document.getElementById('viewNowBtn');
+
+        // Current selection
+        let currentCategory = null;
+        let currentType = null;
+
+        // Category Selection - SIMPLE CLICK HANDLER
+        categoryCards.forEach(card => {
+            card.addEventListener('click', function() {
+                console.log('Category card clicked:', this.dataset.category);
+                
+                // Remove previous selection
+                categoryCards.forEach(c => c.classList.remove('selected'));
+                
+                // Set current selection
+                this.classList.add('selected');
+                currentCategory = this.dataset.category;
+                currentType = this.dataset.type;
+                
+                // Update form title
+                const categoryName = this.querySelector('h3').textContent;
+                formTitle.textContent = `Post ${categoryName}`;
+                
+                // Update price label
+                const priceLabel = document.getElementById('priceLabel');
+                if (currentType === 'job') {
+                    priceLabel.textContent = 'Salary Range (KSH) *';
+                } else {
+                    priceLabel.textContent = 'Price (KSH) *';
+                }
+                
+                // Show upload form, hide category selection
+                categorySelection.style.display = 'none';
+                uploadForm.classList.add('active');
+                
+                // Set focus to first input
+                setTimeout(() => {
+                    document.getElementById('title').focus();
+                }, 100);
+            });
+        });
+
+        // Back Button - SIMPLE CLICK HANDLER
+        backBtn.addEventListener('click', function() {
+            console.log('Back button clicked');
+            uploadForm.classList.remove('active');
+            categorySelection.style.display = 'block';
+            resetForm();
+        });
+
+        // Submit Button - SIMPLE CLICK HANDLER
+        submitBtn.addEventListener('click', async function() {
+            console.log('Submit button clicked');
+            
+            if (!validateForm()) {
+                return;
+            }
+
+            // Show loading state
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Posting...';
+            this.disabled = true;
+            
+            try {
+                // Simulate API call with timeout
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // Show success screen
+                uploadForm.classList.remove('active');
+                successScreen.classList.add('active');
+                
+            } catch (error) {
+                showErrorMessage('Error: ' + error.message);
+            } finally {
+                // Reset button
+                this.innerHTML = 'Post Listing';
+                this.disabled = false;
+            }
+        });
+
+        // Post Another Button
+        postAnotherBtn.addEventListener('click', function() {
+            console.log('Post Another clicked');
+            successScreen.classList.remove('active');
+            categorySelection.style.display = 'block';
+            resetForm();
+        });
+
+        // View Now Button
+        viewNowBtn.addEventListener('click', function() {
+            console.log('View Now clicked');
+            window.location.href = 'index.html';
+        });
+
+        // Form Validation
+        function validateForm() {
+            const requiredFields = ['title', 'description', 'location', 'price', 'contactName', 'contactPhone'];
+            let isValid = true;
+
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (!field.value.trim()) {
+                    field.style.borderColor = 'var(--error-color)';
+                    isValid = false;
+                } else {
+                    field.style.borderColor = '';
+                }
+            });
+
+            if (!isValid) {
+                showErrorMessage('Please fill in all required fields (*)');
+            }
+
+            return isValid;
+        }
+
+        // Show Error Message
+        function showErrorMessage(message) {
+            statusMessage.textContent = message;
+            statusMessage.className = 'status-message error';
+        }
+
+        // Show Success Message
+        function showSuccessMessage(message) {
+            statusMessage.textContent = message;
+            statusMessage.className = 'status-message success';
+        }
+
+        // Reset Form
+        function resetForm() {
+            // Reset all form fields
+            document.querySelectorAll('#quickForm input, #quickForm textarea').forEach(element => {
+                element.value = '';
+                element.style.borderColor = '';
+            });
+            
+            // Reset selection
+            categoryCards.forEach(c => c.classList.remove('selected'));
+            currentCategory = null;
+            currentType = null;
+            
+            // Hide status message
+            statusMessage.className = 'status-message';
+        }
+
+        // Form field change listeners
+        document.querySelectorAll('#quickForm input, #quickForm textarea').forEach(field => {
+            field.addEventListener('input', function() {
+                this.style.borderColor = '';
+                statusMessage.className = 'status-message';
+            });
+        });
+    </script>
+</body>
+</html>

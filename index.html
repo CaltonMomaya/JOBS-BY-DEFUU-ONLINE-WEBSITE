@@ -72,6 +72,15 @@
             color: var(--accent-color);
         }
 
+        .upload-link {
+            color: var(--accent-color) !important;
+            font-weight: bold !important;
+        }
+
+        .upload-link i {
+            margin-right: 5px;
+        }
+
         .hamburger {
             display: none;
             cursor: pointer;
@@ -548,6 +557,28 @@
                 grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
             }
         }
+
+        /* Status Message */
+        .status-message {
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .status-message.success {
+            background-color: rgba(76, 175, 80, 0.2);
+            border: 1px solid var(--success-color);
+            color: #a5d6a7;
+            display: block;
+        }
+
+        .status-message.error {
+            background-color: rgba(255, 77, 77, 0.2);
+            border: 1px solid var(--error-color);
+            color: #ffb3b3;
+            display: block;
+        }
     </style>
 </head>
 <body>
@@ -561,6 +592,9 @@
                 <a href="#hookups">Hookups</a>
                 <a href="#second-hand">Second-Hand</a>
                 <a href="#promotion">Promotion</a>
+                <a href="upload.html" class="upload-link">
+                    <i class="fas fa-upload"></i> Upload
+                </a>
             </nav>
             <div class="hamburger">
                 <i class="fas fa-bars"></i>
@@ -578,6 +612,7 @@
         <a href="#hookups">Hookups</a>
         <a href="#second-hand">Second-Hand</a>
         <a href="#promotion">Promotion</a>
+        <a href="upload.html">Upload</a>
         <a href="#about">About</a>
         <a href="#contact">Contact</a>
         <a href="#careers">Careers</a>
@@ -741,6 +776,7 @@
         </div>
         <div class="footer-links">
             <a href="#home">Home</a>
+            <a href="upload.html">Upload Listings</a>
             <a href="#about">About</a>
             <a href="#contact">Contact</a>
             <a href="#careers">Careers</a>
@@ -852,33 +888,38 @@
             }
         });
 
-        // Load job categories and counts from Firebase
+        // Load job categories and counts from Firebase - UPDATED
         function loadJobCategories() {
-            const categoriesRef = ref(database, 'jobCategories');
+            const categoriesRef = ref(database, 'jobs');
             onValue(categoriesRef, (snapshot) => {
                 const data = snapshot.val();
-                const jobCategoriesContainer = document.getElementById('job-categories-container');
                 
                 if (data) {
-                    // Update existing categories
+                    // Update job counts for each category
                     Object.keys(data).forEach(categoryId => {
-                        const category = data[categoryId];
+                        const jobs = data[categoryId];
+                        const jobCount = jobs ? Object.keys(jobs).length : 0;
+                        
+                        // Update count display
                         const countElement = document.getElementById(`${categoryId}-count`);
                         if (countElement) {
-                            // Count jobs in this category
-                            const jobsRef = ref(database, `jobs/${categoryId}`);
-                            onValue(jobsRef, (jobsSnapshot) => {
-                                const jobs = jobsSnapshot.val();
-                                const jobCount = jobs ? Object.keys(jobs).length : 0;
-                                countElement.textContent = jobCount;
-                            });
+                            countElement.textContent = jobCount;
                         }
                     });
                 }
             });
+
+            // Also listen for second-hand items counts
+            const itemsRef = ref(database, 'secondhandItems');
+            onValue(itemsRef, (snapshot) => {
+                const data = snapshot.val();
+                
+                // You can add item counts if needed
+                console.log('Second-hand items loaded:', data);
+            });
         }
 
-        // Load jobs for a specific category
+        // Load jobs for a specific category - UPDATED
         function loadJobsForCategory(categoryId, categoryName) {
             const jobsRef = ref(database, `jobs/${categoryId}`);
             onValue(jobsRef, (snapshot) => {
@@ -891,14 +932,15 @@
                         const job = jobs[jobId];
                         const row = document.createElement('tr');
                         row.innerHTML = `
-                            <td>${job.jobTitle}</td>
-                            <td>${job.location}</td>
+                            <td>${job.jobTitle || 'Not specified'}</td>
+                            <td>${job.location || 'Not specified'}</td>
                             <td>${job.salaryRange || 'Negotiable'}</td>
                             <td>${job.companyName || 'Not specified'}</td>
                             <td><button class="add-to-cart" 
-                                data-job="${job.jobTitle}" 
-                                data-location="${job.location}" 
-                                data-salary="${job.salaryRange || 'Negotiable'}">Add to Cart</button></td>
+                                data-job="${job.jobTitle || 'Job Listing'}" 
+                                data-location="${job.location || 'Location not specified'}" 
+                                data-salary="${job.salaryRange || 'Negotiable'}"
+                                data-phone="${job.contactPhone || 'Contact phone not provided'}">Add to Cart</button></td>
                         `;
                         tableBody.appendChild(row);
                     });
@@ -923,7 +965,7 @@
             });
         });
 
-        // Second-hand Items Click Handler
+        // Second-hand Items Click Handler - UPDATED
         document.querySelectorAll('.item-category').forEach(category => {
             category.addEventListener('click', () => {
                 const categoryType = category.getAttribute('data-category');
@@ -942,13 +984,15 @@
                             const item = items[itemId];
                             const row = document.createElement('tr');
                             row.innerHTML = `
-                                <td>${item.itemName}</td>
-                                <td>${item.location}</td>
-                                <td>${item.price}</td>
+                                <td>${item.itemName || 'Item'}</td>
+                                <td>${item.location || 'Location not specified'}</td>
+                                <td>KSH ${item.price || 'Price not specified'}</td>
                                 <td><button class="add-to-cart" 
-                                    data-item="${item.itemName}" 
-                                    data-location="${item.location}" 
-                                    data-price="${item.price}">Add to Cart</button></td>
+                                    data-item="${item.itemName || 'Item'}" 
+                                    data-location="${item.location || 'Location not specified'}" 
+                                    data-price="KSH ${item.price || 'Price not specified'}"
+                                    data-seller="${item.sellerName || 'Seller not specified'}"
+                                    data-phone="${item.sellerPhone || 'Phone not provided'}">Add to Cart</button></td>
                             `;
                             tableBody.appendChild(row);
                         });
@@ -974,21 +1018,24 @@
             });
         });
 
-        // Add to Cart Button Handler
+        // Add to Cart Button Handler - UPDATED
         document.addEventListener('click', (e) => {
             if (e.target.classList.contains('add-to-cart')) {
-                let message = "Hey, I saw this job on your website. Can I have more info about it?";
+                let message = "";
                 
                 if (e.target.hasAttribute('data-job')) {
                     const job = e.target.getAttribute('data-job');
                     const location = e.target.getAttribute('data-location');
                     const salary = e.target.getAttribute('data-salary');
-                    message = `Hey, I saw this job (${job}) in ${location} with salary ${salary} on your website. Can I have more info about it?`;
+                    const phone = e.target.getAttribute('data-phone');
+                    message = `Hey, I saw this job on your website and I'm interested.\n\nJob: ${job}\nLocation: ${location}\nSalary: ${salary}\nContact: ${phone}\n\nCan I have more info about it?`;
                 } else if (e.target.hasAttribute('data-item')) {
                     const item = e.target.getAttribute('data-item');
                     const location = e.target.getAttribute('data-location');
                     const price = e.target.getAttribute('data-price');
-                    message = `Hey, I saw this item (${item}) in ${location} with price ${price} on your website. Can I have more info about it?`;
+                    const seller = e.target.getAttribute('data-seller');
+                    const phone = e.target.getAttribute('data-phone');
+                    message = `Hey, I saw this item on your website and I'm interested.\n\nItem: ${item}\nLocation: ${location}\nPrice: ${price}\nSeller: ${seller}\nContact: ${phone}\n\nCan I have more info about it?`;
                 }
                 
                 const encodedMessage = encodeURIComponent(message);
@@ -1190,7 +1237,9 @@
         });
 
         // Load job categories on page load
-        window.addEventListener('DOMContentLoaded', loadJobCategories);
+        window.addEventListener('DOMContentLoaded', () => {
+            loadJobCategories();
+        });
     </script>
 </body>
 </html>
